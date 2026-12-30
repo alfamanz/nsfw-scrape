@@ -1,0 +1,9 @@
+node_modules/
+*.log
+*.mp4
+*.webm
+*.mkv
+*.ts
+server.log
+analysis/
+data/*.json
