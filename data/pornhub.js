@@ -126,6 +126,7 @@ const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && 
 
 export async function home(params = {}) {
   const page = num(params.page, 1);
+  const url = page > 1 ? `${BASE}/video?page=${page}` : `${BASE}/`;
   const h = await get(url);
   if (!h) return { error: 'fetch failed' };
   const $ = load(h);
