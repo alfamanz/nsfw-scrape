@@ -38,6 +38,8 @@ Detail selalu `?url=<url kartu>` (kecuali `hanime` juga terima `?slug=`, `dlsite
 ```
 server.mjs            Express, auto-load data/*.js → /:scraper/:method
 data/<site>.js        profile scraper: { name, home, search, detail, download, ... }
+data/_nekopoi.core.js  modul inti nekopoi (home/search/category/detail/ouo resolver/pixeldrain)
+downloads/            output download pixeldrain (gitignored)
 hanime-sig.mjs        signature WASM hanime.tv (dijalankan di Node vm)
 vendor.hanime.js      bundle WASM hanime (cache, 200KB)
 ```

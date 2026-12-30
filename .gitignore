@@ -12,3 +12,5 @@ data/*.json
 probe-*.mjs
 scrape.mjs
 analysis/
+
+downloads/
