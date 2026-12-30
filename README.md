@@ -30,6 +30,7 @@ curl 'http://localhost:3000/ehentai/download?url=...&all=1&max=20'
 | `nekopoi` | home, search, category, detail, resolve, download | + solver ouo.io 3 langkah (impit + cheerio) |
 | `pornhub` | home, search, detail | stream HLS |
 | `xnxx` | home, search, detail | |
+| `javbus` | home, search, genre, actresses, actress, detail, magnets, download | JAV 有碼/無碼. Magnet via AJAX `uncledatoolsbyajax.php` (gid/uc dari halaman detail). Age-gate sesekali (`/doc/driver-verify`) di-retry otomatis |
 
 Detail selalu `?url=<url kartu>` (kecuali `hanime` juga terima `?slug=`, `dlsite` juga `?id=RJxxx`).
 
