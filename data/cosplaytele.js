@@ -8,14 +8,15 @@ import path from 'node:path';
 // ===== cosplaytele.com — WordPress + cossora.stream embed (pure Node) =====
 // home/search : WP REST  /wp-json/wp/v2/posts
 // detail      : post content -> <iframe src="https://cossora.stream/embed/<uuid>">
-//               fetch embed -> videoURL (AES-256-CBC, key=UTF8('19af9e..'), IV = 16-byte prepended)
+//               fetch embed -> videoURL (AES-256-CBC, key=UTF8(<32 hex from page>), IV = 16-byte prepended)
+//               NB: the key rotates per embed page (decryptLink(videoURL, '<key>')), so parse it, don't hardcode
 //               -> decrypt -> https://cossora.stream/api-embed/<uuid>/index.m3u8?token=<JWT>
 // download    : ffmpeg (HLS) -> MP4
 // photos      : gofile.io / sorafolder.com links (gallery archive)
 
 const SITE = 'https://cosplaytele.com';
 const EMBED_HOST = 'https://cossora.stream';
-const AES_KEY = '19af9e34f300387f2d1e699cb6eeb6bd';
+const AES_KEY_FALLBACK = '19af9e34f300387f2d1e699cb6eeb6bd';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 let _it = null;
@@ -42,12 +43,12 @@ async function fetchEmbed(uuid) {
 }
 
 // AES-256-CBC: key = UTF8(32B), IV = first 16B of ciphertext (prepended), Pkcs7.
-function decryptLink(enc) {
+function decryptLink(enc, key = AES_KEY_FALLBACK) {
   try {
     const wa = CryptoJS.enc.Base64.parse(enc);
     const iv = CryptoJS.lib.WordArray.create(wa.words.slice(0, 4), 16);
     const ct = CryptoJS.lib.WordArray.create(wa.words.slice(4), wa.sigBytes - 16);
-    const dec = CryptoJS.AES.decrypt({ ciphertext: ct }, CryptoJS.enc.Utf8.parse(AES_KEY), {
+    const dec = CryptoJS.AES.decrypt({ ciphertext: ct }, CryptoJS.enc.Utf8.parse(key), {
       iv, mode: CryptoJS.mode.CBC, padding: CryptoJS.pad.Pkcs7,
     });
     let utf = '';
@@ -158,12 +159,14 @@ const api = {
         const eh = await fetchEmbed(id);
         const m = eh.match(/videoURL\s*=\s*['"]([^'"]+)['"]/);
         const poster = eh.match(/portadaURL\s*=\s*['"]([^'"]+)['"]/);
-        const hls = m ? decryptLink(m[1]) : null;
+        const keyMatch = eh.match(/decryptLink\(\s*videoURL\s*,\s*['"]([0-9a-fA-F]{32})['"]\s*\)/);
+        const key = keyMatch ? keyMatch[1] : AES_KEY_FALLBACK;
+        const hls = m ? decryptLink(m[1], key) : null;
         videos.push({
           embed_id: id,
           embed_url: `${EMBED_HOST}/embed/${id}`,
           hls: hls && /^https?:/.test(hls) ? hls : null,
-          poster: poster ? ((decryptLink(poster[1]).match(/https?:\/\/[^\s"']+/) || [null])[0]) : null,
+          poster: poster ? ((decryptLink(poster[1], key).match(/https?:\/\/[^\s"']+/) || [null])[0]) : null,
         });
       } catch (e) {
         videos.push({ embed_id: id, embed_url: `${EMBED_HOST}/embed/${id}`, error: e.message });
