@@ -12,7 +12,7 @@ app.use(express.json());
 
 // auto-load every scraper module in data/
 const scrapers = {};
-const files = fs.readdirSync(DATA_DIR).filter(f => f.endsWith('.js'));
+const files = fs.readdirSync(DATA_DIR).filter(f => f.endsWith('.js') && !f.startsWith('_')); // _*.js = shared core modules, not scrapers
 for (const f of files) {
   try {
     const mod = await import(pathToFileURL(path.join(DATA_DIR, f)).href);
