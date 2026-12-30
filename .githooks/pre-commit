@@ -1,0 +1,8 @@
+#!/bin/sh
+# Block commits that break repo self-containment (imports outside repo, missing files).
+exec node scripts/verify-selfcontained.mjs || {
+  echo ""
+  echo "Commit ditolak: repo tidak self-contained."
+  echo "Perbaiki dulu, atau (darurat) git commit --no-verify"
+  exit 1
+}
