@@ -33,6 +33,15 @@ curl 'http://localhost:3000/ehentai/download?url=...&all=1&max=20'
 
 Detail selalu `?url=<url kartu>` (kecuali `hanime` juga terima `?slug=`, `dlsite` juga `?id=RJxxx`).
 
+## Verifikasi repo
+
+```bash
+npm run verify     # cek ci: import lintas-repo, file hilang, scraper gagal load
+```
+
+Pre-commit hook di `.githooks/` menjalankan cek yang sama dan menolak commit bila repo
+tidak self-contained (import keluar repo, target import hilang, modul gagal import).
+
 ## Struktur
 
 ```
