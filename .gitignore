@@ -7,3 +7,8 @@ node_modules/
 server.log
 analysis/
 data/*.json
+
+# dev artifacts (not part of the API)
+probe-*.mjs
+scrape.mjs
+analysis/
